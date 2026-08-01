@@ -24,7 +24,7 @@
     "@dcloudio/uni-cli-shared": "3.0.0-5010520260709002",
     "@dcloudio/uni-stacktracey": "3.0.0-5010520260709002",
     "@dcloudio/vite-plugin-uni": "3.0.0-5010520260709002",
-    "@vue/runtime-core": "3.4.21",
+    "@vue/runtime-core": "3.5.40",
     "@vue/tsconfig": "^0.5.1",
     "sass": "1.102.0",
     "typescript": "~5.5.4",
