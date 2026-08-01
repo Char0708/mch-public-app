@@ -8,7 +8,7 @@ Minimal non-business engineering sample for the public H5 client of the maternal
 - H5 build only
 - Wot UI v2 compatibility probe
 - Pinia registration without persisted business state
-- boundary scan, type check, build, dependency audit, CI and account-level CODEOWNERS
+- boundary scan, type check, build, a dedicated Vite security status, CI and account-level CODEOWNERS
 
 ## Explicitly excluded
 
@@ -21,6 +21,9 @@ pnpm install --frozen-lockfile
 pnpm verify:boundaries
 pnpm type-check
 pnpm build:h5
+pnpm security:vite
 ```
 
-The current technical owner is `@Char0708`; backup and independent review remain unresolved admission items. See [ownership](./docs/OWNERSHIP.md), the [main branch target gate](./docs/BRANCH-PROTECTION.md), and the open [security compatibility gate](./docs/SECURITY-COMPATIBILITY.md).
+`pnpm security:vite` is intentionally expected to fail while the locked dependency graph contains the open high-severity Vite advisory. A red result blocks artifact promotion; it is not a reason to suppress or downgrade the gate.
+
+The current technical owner is `@Char0708`; backup and independent review remain unresolved admission items. Read-only verification on 2026-08-02 also found `main` unprotected. See [ownership](./docs/OWNERSHIP.md), the [main branch target gate](./docs/BRANCH-PROTECTION.md), and the open [security compatibility gate](./docs/SECURITY-COMPATIBILITY.md).
