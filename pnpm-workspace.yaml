@@ -1,0 +1,12 @@
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  core-js: false
+  core-js-pure: false
+  vue-demi: true
+overrides:
+  '@intlify/core-base': 9.14.5
+  '@intlify/message-resolver': 9.1.11
+  adm-zip: 0.6.0
+  postcss: 8.5.25
+  vite: 5.4.21
