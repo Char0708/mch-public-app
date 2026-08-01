@@ -23,4 +23,4 @@ pnpm type-check
 pnpm build:h5
 ```
 
-The current technical owner is `@Char0708`; backup and independent review remain unresolved admission items. See [ownership](./docs/OWNERSHIP.md).
+The current technical owner is `@Char0708`; backup and independent review remain unresolved admission items. See [ownership](./docs/OWNERSHIP.md), the [main branch target gate](./docs/BRANCH-PROTECTION.md), and the open [security compatibility gate](./docs/SECURITY-COMPATIBILITY.md).
