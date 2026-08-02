@@ -1,7 +1,7 @@
 # Public visibility review
 
-> Status: reviewed after the repository owner changed `Char0708/mch-public-app` from private to public.  
-> Review date: 2026-08-03.  
+> Status: reviewed after the repository owner changed `Char0708/mch-public-app` from private to public.
+> Review date: 2026-08-03.
 > Boundary: engineering scaffold only; no real or de-identified resident/staff data, hospital interface, credential, deployment or business implementation was introduced.
 
 ## Verified exposure surface
