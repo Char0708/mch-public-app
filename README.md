@@ -26,4 +26,4 @@ pnpm security:vite
 
 `pnpm security:vite` is intentionally expected to fail while the locked dependency graph contains the open high-severity Vite advisory. A red result blocks artifact promotion; it is not a reason to suppress or downgrade the gate.
 
-The current technical owner is `@Char0708`; backup and independent review remain unresolved admission items. Read-only verification on 2026-08-02 also found `main` unprotected. See [ownership](./docs/OWNERSHIP.md), the [main branch target gate](./docs/BRANCH-PROTECTION.md), and the open [security compatibility gate](./docs/SECURITY-COMPATIBILITY.md).
+The current technical owner is `@Char0708`; backup and independent review remain unresolved admission items. The repository is public by owner decision, and `main` is protected by active ruleset `20241755`, which requires both `verify` and `vite-security`. See [ownership](./docs/OWNERSHIP.md), the [main branch gate](./docs/BRANCH-PROTECTION.md), the [public visibility review](./docs/PUBLIC-VISIBILITY-REVIEW.md), and the open [security compatibility gate](./docs/SECURITY-COMPATIBILITY.md).
