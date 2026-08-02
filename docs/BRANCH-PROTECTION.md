@@ -1,14 +1,18 @@
 # Main branch gate
 
-Target repository rule for `main` after the initial baseline commit:
+Read-only verification on 2026-08-02 found `main` unprotected while the repository was private. After the owner changed the repository to public, active repository ruleset [`20241755`](https://github.com/Char0708/mch-public-app/rules/20241755) was created and verified on 2026-08-03. GitHub now reports `main` as protected.
+
+The active repository rule for `main`:
 
 - require a pull request before merge;
-- require the `verify` job from `.github/workflows/ci.yml`;
+- require both `verify` and `vite-security` from `.github/workflows/ci.yml`;
 - require the branch to be up to date before merge;
 - block force pushes and branch deletion;
 - require conversation resolution;
 - do not permit failed or skipped checks to satisfy the gate.
 
-The repository currently has only one authorized owner, `@Char0708`. A required approving review cannot provide independent review while that remains true, so approval count and CODEOWNERS review are not claimed as satisfied controls. Repository rules must be configured and exported through GitHub administration before the gate is marked verified.
+The ruleset is active, has no bypass actor, requires the branch to be current, and requires both status contexts. PR #8 is therefore blocked while `vite-security` fails. The repository currently has only one authorized owner, `@Char0708`; approval count remains zero because self-review would not create independent review, and no CODEOWNERS approval control is claimed.
 
-The first baseline commit is the bootstrap exception because the repository starts empty. It does not authorize later direct pushes to `main`.
+Branch protection is a defense-in-depth control, not a prerequisite for software development in general. Its role here is to make the recorded PR and CI policy enforceable on the remote mainline. Equivalent governance could be implemented on another hosting platform or through an explicitly accepted manual process; GitHub product availability must not be treated as the definition of whether development is technically possible.
+
+The first baseline commit remains the bootstrap exception because the repository started empty. It does not authorize later direct pushes to `main`.
