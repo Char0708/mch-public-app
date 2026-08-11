@@ -5,6 +5,12 @@ export default defineConfig({
   plugins: [uni()],
   server: {
     host: '127.0.0.1',
+    proxy: {
+      '/api/v1': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: false,
+      },
+    },
   },
   preview: {
     host: '127.0.0.1',

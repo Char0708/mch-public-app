@@ -1,22 +1,35 @@
 {
-	"easycom": {
-		"autoscan": true,
-		"custom": {
-			"^wd-(.*)": "@wot-ui/ui/components/wd-$1/wd-$1.vue"
-		}
-	},
-	"pages": [
-		{
-			"path": "pages/index/index",
-			"style": {
-				"navigationBarTitleText": "工程样板"
-			}
-		}
-	],
-	"globalStyle": {
-		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "工程样板",
-		"navigationBarBackgroundColor": "#FFFFFF",
-		"backgroundColor": "#F6F7F9"
-	}
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^wd-(.*)": "@wot-ui/ui/components/wd-$1/wd-$1.vue"
+    }
+  },
+  "pages": [
+    {
+      "path": "pages/profile/profile",
+      "style": {
+        "navigationBarTitleText": "定制个性化服务"
+      }
+    },
+    {
+      "path": "pages/home/home",
+      "style": {
+        "navigationBarTitleText": "孕中期",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/content/detail",
+      "style": {
+        "navigationBarTitleText": "好孕周刊"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "健康服务",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#F6F7F9"
+  }
 }

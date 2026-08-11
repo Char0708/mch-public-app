@@ -1,7 +1,7 @@
 {
-  "name": "mch-public-app-engineering-sample",
+  "name": "mch-public-app",
   "appid": "",
-  "description": "Minimal non-business engineering sample",
+  "description": "Maternal and child health public H5 client",
   "versionName": "0.0.0",
   "versionCode": "1",
   "transformPx": false,
