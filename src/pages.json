@@ -24,6 +24,12 @@
       "style": {
         "navigationBarTitleText": "好孕周刊"
       }
+    },
+    {
+      "path": "pages/weight/new",
+      "style": {
+        "navigationBarTitleText": "体重记录"
+      }
     }
   ],
   "globalStyle": {

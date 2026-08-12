@@ -10,6 +10,8 @@ import type {
   ProfileView,
   PublishedContent,
   WeightInput,
+  WeightBaselineInput,
+  WeightManagementBaseline,
   WeightRecord,
   WeightTimeline,
 } from './types'
@@ -98,6 +100,13 @@ export class PublicApiClient {
     return this.request(`/me/health-subjects/${encodeURIComponent(subjectId)}/weights`, { method: 'GET' })
   }
 
+  saveWeightBaseline(subjectId: string, input: WeightBaselineInput): Promise<WeightManagementBaseline> {
+    return this.request(`/me/health-subjects/${encodeURIComponent(subjectId)}/weights/baseline`, {
+      method: 'PUT',
+      body: input,
+    })
+  }
+
   submitMetric(event: ContentMetricEvent, idempotencyKey: string): Promise<MetricResult> {
     return this.request('/public/content-events', {
       method: 'POST',
@@ -109,7 +118,7 @@ export class PublicApiClient {
   private async request<T>(
     path: string,
     options: {
-      method: 'GET' | 'POST'
+      method: 'GET' | 'POST' | 'PUT'
       body?: unknown
       idempotencyKey?: string
       protectedRoute?: boolean

@@ -1,6 +1,7 @@
 export type ProfileStatus = 'REQUIRED' | 'COMPLETE'
 export type StageCode = 'PREGNANCY_SECOND_TRIMESTER'
 export type MetricEventType = 'CONTENT_EXPOSURE' | 'CONTENT_CLICK'
+export type MoodCode = 'HAPPY' | 'CALM' | 'LOW' | 'DISTRESSED'
 
 export interface ApiEnvelope<T> {
   requestId: string
@@ -93,6 +94,7 @@ export interface WeightRecord {
   unit: 'KG'
   businessTime: string
   sourceType: 'USER_SELF_REPORTED'
+  moodCode: MoodCode | null
   validityStatus: 'ACTIVE'
   createdAt: string
 }
@@ -111,13 +113,37 @@ export interface WeightInput {
   unit: 'KG'
   businessTime: string
   sourceType: 'USER_SELF_REPORTED'
+  prePregnancyWeightKg: string
+  heightCm: string
+  moodCode: MoodCode
   synthetic: true
+}
+
+export interface WeightBaselineInput {
+  prePregnancyWeightKg: string
+  heightCm: string
+}
+
+export interface WeightManagementBaseline {
+  prePregnancyWeightKg: string
+  heightCm: string
+  bmi: string
+  updatedAt: string
+}
+
+export interface WeightManagementAdvice {
+  stageCode: StageCode
+  title: '体重管理建议'
+  body: string
+  personalized: false
 }
 
 export interface WeightTimeline {
   records: WeightRecord[]
   trend: WeightRecord[]
   latestWeight: WeightRecord | null
+  baseline: WeightManagementBaseline | null
+  managementAdvice: WeightManagementAdvice
 }
 
 export interface ContentMetricEvent {
