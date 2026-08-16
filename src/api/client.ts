@@ -1,11 +1,9 @@
 import { ApiRequestError, NetworkRequestError } from './errors'
 import type {
   ApiEnvelope,
-  ContentMetricEvent,
   ErrorEnvelope,
   HomeView,
   IdentitySessionResult,
-  MetricResult,
   ProfileInput,
   ProfileView,
   PublishedContent,
@@ -104,14 +102,6 @@ export class PublicApiClient {
     return this.request(`/me/health-subjects/${encodeURIComponent(subjectId)}/weights/baseline`, {
       method: 'PUT',
       body: input,
-    })
-  }
-
-  submitMetric(event: ContentMetricEvent, idempotencyKey: string): Promise<MetricResult> {
-    return this.request('/public/content-events', {
-      method: 'POST',
-      body: event,
-      idempotencyKey,
     })
   }
 

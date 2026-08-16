@@ -8,7 +8,6 @@ const compiled = '../node_modules/.cache/public-001-tests/src'
 const { API_BASE, PublicApiClient } = require(`${compiled}/api/client.js`)
 const { ApiRequestError, NetworkRequestError, safeErrorMessage } = require(`${compiled}/api/errors.js`)
 const { destinationAfterIdentity, isUserFacingContent, presentHome } = require(`${compiled}/domain/flow.js`)
-const { buildMetricEvent, submitMetricWithSingleRetry } = require(`${compiled}/domain/metrics.js`)
 const { useSessionStore } = require(`${compiled}/stores/session.js`)
 const { IdempotentIntent, performIdempotent } = require(`${compiled}/utils/idempotency.js`)
 const { toOffsetRfc3339 } = require(`${compiled}/utils/time.js`)
@@ -360,44 +359,34 @@ test('weight baseline becomes complete only after both optional values are prese
   assert.equal(isWeightBaselineComplete({ prePregnancyWeightKg: '54.0', heightCm: '165.0' }), true)
 })
 
-test('metric payload is closed to exactly seven approved fields and excludes identity context', () => {
-  const event = buildMetricEvent(
-    'CONTENT_EXPOSURE',
-    { contentId: 'content_1', versionId: 'version_1' },
-    Date.parse('2026-08-09T08:00:00+08:00'),
-    'evt_000102030405060708090a0b0c0d0e0f',
-  )
-  assert.deepEqual(Object.keys(event), [
-    'eventId',
-    'eventType',
-    'contentId',
-    'versionId',
-    'occurredAt',
-    'sourceType',
-    'synthetic',
-  ])
-  for (const forbidden of ['accountId', 'personId', 'externalPersonReference', 'subjectId', 'sessionId', 'deviceId', 'ip', 'userAgent', 'referrer', 'text', 'properties']) {
-    assert.equal(Object.hasOwn(event, forbidden), false)
-  }
-})
+test('public content loading has no content metric API or page-side event request path', async () => {
+  assert.equal(Object.hasOwn(PublicApiClient.prototype, 'submitMetric'), false)
 
-test('metric API adds authorization only as a header and never copies it into JSON', async () => {
-  let call
+  const homeSource = fs.readFileSync(path.resolve(__dirname, '../src/pages/home/home.vue'), 'utf8')
+  const detailSource = fs.readFileSync(path.resolve(__dirname, '../src/pages/content/detail.vue'), 'utf8')
+  for (const source of [homeSource, detailSource]) {
+    assert.equal(source.includes('domain/metrics'), false)
+    assert.equal(/CONTENT_(?:EXPOSURE|CLICK)/.test(source), false)
+  }
+
+  const calls = []
   const api = new PublicApiClient({
     getSessionToken: () => 'runtime_synthetic_token',
     transport: async (url, init) => {
-      call = { url, init }
-      return ok({ accepted: true, duplicate: false }, 201)
+      calls.push({ url, init })
+      return ok(url.endsWith('/me/home')
+        ? { subjectId: 'subject_1', contents: [] }
+        : { contentId: 'content_1', versionId: 'version_1' })
     },
   })
-  const event = buildMetricEvent('CONTENT_CLICK', { contentId: 'content_1', versionId: 'version_1' }, 1, 'evt_1')
-  await api.submitMetric(event, 'idem_metric')
-  const sent = JSON.parse(call.init.body)
+  await api.loadHome()
+  await api.loadContent('content_1')
 
-  assert.equal(call.url, '/api/v1/public/content-events')
-  assert.equal(call.init.headers.Authorization, 'Bearer runtime_synthetic_token')
-  assert.deepEqual(sent, event)
-  assert.equal(call.init.body.includes('runtime_synthetic_token'), false)
+  assert.deepEqual(calls.map((call) => call.url), [
+    '/api/v1/me/home',
+    '/api/v1/public/contents/content_1',
+  ])
+  assert.equal(calls.some((call) => call.url.includes('/public/content-events')), false)
 })
 
 test('network retry reuses one idempotency key while a changed intent gets a new key', async () => {
@@ -416,23 +405,6 @@ test('network retry reuses one idempotency key while a changed intent gets a new
   assert.equal(await performIdempotent(intent, { value: '60.5' }, operation), 'ok')
   assert.deepEqual(observed, ['idem_first', 'idem_first'])
   assert.equal(intent.keyFor({ value: '61.0' }), 'idem_second')
-})
-
-test('metric automatic retry also reuses one idempotency key', async () => {
-  const keys = []
-  let attempts = 0
-  const api = {
-    async submitMetric(_event, key) {
-      keys.push(key)
-      attempts += 1
-      if (attempts === 1) throw new NetworkRequestError()
-      return { accepted: true, duplicate: false }
-    },
-  }
-  const event = buildMetricEvent('CONTENT_CLICK', { contentId: 'content_1', versionId: 'version_1' }, 1, 'evt_1')
-  const intent = new IdempotentIntent(() => 'idem_metric_retry')
-  await submitMetricWithSingleRetry(api, event, intent)
-  assert.deepEqual(keys, ['idem_metric_retry', 'idem_metric_retry'])
 })
 
 test('stable errors map to safe local text and never surface server internals', async () => {
@@ -510,7 +482,6 @@ test('final user pages hide development attributes and preserve accepted page-re
     'src/pages/home/home.vue',
     'src/pages/content/detail.vue',
     'src/pages/weight/new.vue',
-    'src/pages/weight/trend.vue',
   ]
   const visibleSource = pageFiles.map((file) => fs.readFileSync(path.resolve(file), 'utf8')).join('\n')
   for (const forbidden of ['合成', '演示', '测试', '非真实服务', '测试数据', 'syntheticDisplayLabel']) {

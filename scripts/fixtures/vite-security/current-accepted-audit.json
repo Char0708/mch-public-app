@@ -1,0 +1,66 @@
+{
+  "advisories": {
+    "1105199": {
+      "id": 1105199,
+      "github_advisory_id": "GHSA-rhx6-c78j-4q9w",
+      "module_name": "path-to-regexp",
+      "severity": "high",
+      "findings": [
+        {
+          "version": "0.1.10",
+          "paths": [
+            ".>@dcloudio/vite-plugin-uni>express>path-to-regexp"
+          ]
+        }
+      ]
+    },
+    "1115527": {
+      "id": 1115527,
+      "github_advisory_id": "GHSA-37ch-88jc-xwx2",
+      "module_name": "path-to-regexp",
+      "severity": "high",
+      "findings": [
+        {
+          "version": "0.1.10",
+          "paths": [
+            ".>@dcloudio/vite-plugin-uni>express>path-to-regexp"
+          ]
+        }
+      ]
+    },
+    "1123525": {
+      "id": 1123525,
+      "github_advisory_id": "GHSA-fx2h-pf6j-xcff",
+      "module_name": "vite",
+      "severity": "high",
+      "findings": [
+        {
+          "version": "5.4.21",
+          "paths": [
+            ".>@dcloudio/uni-app>@dcloudio/uni-components>@dcloudio/uni-h5>@dcloudio/uni-h5-vite>@vitejs/plugin-basic-ssl>vite",
+            ".>@dcloudio/uni-components>@dcloudio/uni-h5>@dcloudio/uni-h5-vite>@vitejs/plugin-basic-ssl>vite",
+            ".>@dcloudio/uni-h5>@dcloudio/uni-h5-vite>@vitejs/plugin-basic-ssl>vite",
+            ".>@dcloudio/vite-plugin-uni>@vitejs/plugin-legacy>vite",
+            ".>@dcloudio/vite-plugin-uni>@vitejs/plugin-vue>vite",
+            ".>@dcloudio/vite-plugin-uni>@vitejs/plugin-vue-jsx>vite",
+            ".>@dcloudio/vite-plugin-uni>vite",
+            ".>vite"
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 5,
+      "moderate": 5,
+      "high": 3,
+      "critical": 0
+    },
+    "dependencies": 20,
+    "devDependencies": 30,
+    "optionalDependencies": 5,
+    "totalDependencies": 55
+  }
+}

@@ -11,7 +11,7 @@ The active repository rule for `main`:
 - require conversation resolution;
 - do not permit failed or skipped checks to satisfy the gate.
 
-The ruleset is active, has no bypass actor, requires the branch to be current, and requires both status contexts. PR #8 is therefore blocked while `vite-security` fails. The repository currently has only one authorized owner, `@Char0708`; approval count remains zero because self-review would not create independent review, and no CODEOWNERS approval control is claimed.
+The ruleset is active, has no bypass actor, requires the branch to be current, and requires both status contexts. The SEC-001 implementation preserves the `vite-security` context name and makes that job run fail-closed contract tests before evaluating the live complete-lock-graph audit. It can pass only as `CONDITIONALLY_ACCEPTED` for the exact three unresolved risks approved in DEC-019; any new critical or high advisory, approved-risk drift or repository environment violation keeps the context failing. This task does not modify the remote ruleset. The repository currently has only one authorized owner, `@Char0708`; approval count remains zero because self-review would not create independent review, and no CODEOWNERS approval control is claimed.
 
 Branch protection is a defense-in-depth control, not a prerequisite for software development in general. Its role here is to make the recorded PR and CI policy enforceable on the remote mainline. Equivalent governance could be implemented on another hosting platform or through an explicitly accepted manual process; GitHub product availability must not be treated as the definition of whether development is technically possible.
 

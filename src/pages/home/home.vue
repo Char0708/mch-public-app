@@ -291,14 +291,13 @@
 </template>
 
 <script setup lang="ts">
-import { onHide, onShow } from '@dcloudio/uni-app'
-import { computed, nextTick, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
 import { currentPublicApi } from '../../api/current'
 import { ApiRequestError, safeErrorMessage } from '../../api/errors'
 import type { HomeView } from '../../api/types'
 import { isUserFacingContent } from '../../domain/flow'
 import { ensurePublicIdentitySession } from '../../domain/identity'
-import { buildMetricEvent, submitMetricWithSingleRetry } from '../../domain/metrics'
 import { useSessionStore } from '../../stores/session'
 
 type ToolAction = 'trend' | 'content'
@@ -325,8 +324,6 @@ const babyOpen = ref(false)
 const activeToolPage = ref(0)
 const visibleContents = computed(() => home.value?.contents.filter(isUserFacingContent) ?? [])
 const firstContent = computed(() => visibleContents.value[0] ?? null)
-const exposedVersions = new Set<string>()
-let observer: IntersectionObserver | undefined
 
 const toolPages: ToolItem[][] = [
   [
@@ -366,20 +363,13 @@ onShow(() => {
   void prepareHome()
 })
 
-onHide(() => {
-  observer?.disconnect()
-  observer = undefined
-})
-
 async function loadHome() {
   loading.value = true
   errorMessage.value = ''
-  observer?.disconnect()
   try {
     home.value = await currentPublicApi().loadHome()
     session.rememberSubject(home.value.subjectId)
     loading.value = false
-    await setupExposureObservers()
   } catch (error) {
     home.value = null
     if (error instanceof ApiRequestError && error.code === 'PROFILE_REQUIRED') {
@@ -407,24 +397,6 @@ async function prepareHome() {
     errorMessage.value = safeErrorMessage(error)
     loading.value = false
   }
-}
-
-async function setupExposureObservers() {
-  await nextTick()
-  if (!firstContent.value || typeof document === 'undefined' || typeof IntersectionObserver === 'undefined') return
-  observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || !firstContent.value) continue
-      const content = firstContent.value
-      if (exposedVersions.has(content.versionId)) continue
-      exposedVersions.add(content.versionId)
-      observer?.unobserve(entry.target)
-      const event = buildMetricEvent('CONTENT_EXPOSURE', content)
-      void submitMetricWithSingleRetry(currentPublicApi(), event).catch(() => undefined)
-    }
-  }, { threshold: 0.5 })
-  const element = document.getElementById('content-card-0')
-  if (element) observer.observe(element)
 }
 
 function formatClockTime(value: string): string {

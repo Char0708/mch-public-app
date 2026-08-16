@@ -2,7 +2,7 @@
   "name": "mch-public-app",
   "private": true,
   "version": "0.0.0",
-  "description": "Minimal non-business engineering sample for the public H5 client.",
+  "description": "Pure-synthetic public H5 flow for the maternal and child health product.",
   "packageManager": "pnpm@11.9.0",
   "scripts": {
     "dev:h5": "uni",
@@ -10,6 +10,7 @@
     "test:public": "tsc -p tsconfig.public-test.json && node --test tests/public-flow.test.cjs",
     "type-check": "vue-tsc --noEmit",
     "security:vite": "node scripts/check-vite-security.mjs",
+    "test:security:vite": "node --test scripts/check-vite-security.test.mjs",
     "verify:boundaries": "pwsh -NoLogo -NoProfile -File scripts/verify-engineering-boundaries.ps1"
   },
   "dependencies": {

@@ -1,6 +1,5 @@
 export type ProfileStatus = 'REQUIRED' | 'COMPLETE'
 export type StageCode = 'PREGNANCY_SECOND_TRIMESTER'
-export type MetricEventType = 'CONTENT_EXPOSURE' | 'CONTENT_CLICK'
 export type MoodCode = 'HAPPY' | 'CALM' | 'LOW' | 'DISTRESSED'
 
 export interface ApiEnvelope<T> {
@@ -144,19 +143,4 @@ export interface WeightTimeline {
   latestWeight: WeightRecord | null
   baseline: WeightManagementBaseline | null
   managementAdvice: WeightManagementAdvice
-}
-
-export interface ContentMetricEvent {
-  eventId: string
-  eventType: MetricEventType
-  contentId: string
-  versionId: string
-  occurredAt: string
-  sourceType: 'SYNTHETIC_PUBLIC_APP'
-  synthetic: true
-}
-
-export interface MetricResult {
-  accepted: boolean
-  duplicate: boolean
 }

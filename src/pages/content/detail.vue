@@ -419,7 +419,6 @@ import { safeErrorMessage } from '../../api/errors'
 import type { PublishedContent, WeightRecord, WeightTimeline } from '../../api/types'
 import { isUserFacingContent } from '../../domain/flow'
 import { ensurePublicIdentitySession } from '../../domain/identity'
-import { buildMetricEvent, submitMetricWithSingleRetry } from '../../domain/metrics'
 import { useSessionStore } from '../../stores/session'
 import { selectScrollSpySection } from '../../utils/scroll-spy'
 import { formatBusinessTime } from '../../utils/time'
@@ -541,8 +540,6 @@ async function loadContent() {
     return
   }
   content.value = loaded
-  const clickEvent = buildMetricEvent('CONTENT_CLICK', loaded)
-  void submitMetricWithSingleRetry(currentPublicApi(), clickEvent).catch(() => undefined)
 }
 
 async function loadWeightSummary() {
