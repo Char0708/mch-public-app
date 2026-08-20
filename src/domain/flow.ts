@@ -22,6 +22,24 @@ export function presentHome(home: HomeView): HomePresentation {
   }
 }
 
+export interface HomeDatingPresentation {
+  weeks: number
+  days: number
+  display: string
+  daysUntilEstimatedDueDate: number
+  ariaLabel: string
+}
+
+export function presentHomeDating(home: HomeView): HomeDatingPresentation {
+  return {
+    weeks: home.gestationalAgeWeeks,
+    days: home.gestationalAgeDays,
+    display: home.gestationalAgeDisplay,
+    daysUntilEstimatedDueDate: home.daysUntilEstimatedDueDate,
+    ariaLabel: `孕${home.gestationalAgeDisplay}，距离预产期${home.daysUntilEstimatedDueDate}天`,
+  }
+}
+
 export function isUserFacingContent(content: Pick<PublishedContent, 'title' | 'body'>): boolean {
   return !DEVELOPMENT_ATTRIBUTE.test(content.title) && !DEVELOPMENT_ATTRIBUTE.test(content.body)
 }

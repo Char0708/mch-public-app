@@ -4,6 +4,7 @@ import type { IdentitySessionResult, ProfileStatus } from '../api/types'
 
 interface SessionState {
   personId: string
+  userDisplayId: string
   sessionToken: string
   principalType: string
   profileStatus: ProfileStatus | ''
@@ -16,6 +17,7 @@ interface SessionState {
 function emptyState(): SessionState {
   return {
     personId: '',
+    userDisplayId: '',
     sessionToken: '',
     principalType: '',
     profileStatus: '',
@@ -37,6 +39,7 @@ export const useSessionStore = defineStore('public-person-session', {
       if (
         !result.synthetic
         || result.principalType !== 'NATURAL_PERSON'
+        || !/^U[0-9A-F]{6}$/.test(result.userDisplayId)
         || typeof result.displayName !== 'string'
         || !result.displayName.trim()
         || !Number.isInteger(result.ageYears)
@@ -46,6 +49,7 @@ export const useSessionStore = defineStore('public-person-session', {
         throw new SessionAccessError()
       }
       this.personId = result.personId
+      this.userDisplayId = result.userDisplayId
       this.sessionToken = result.sessionToken
       this.principalType = result.principalType
       this.profileStatus = result.profileStatus

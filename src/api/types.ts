@@ -23,6 +23,7 @@ export interface ErrorEnvelope {
 
 export interface IdentitySessionResult {
   personId: string
+  userDisplayId: string
   sessionToken: string
   principalType: 'NATURAL_PERSON'
   profileStatus: ProfileStatus
@@ -110,6 +111,10 @@ export interface HomeView {
   subjectId: string
   stageCode: StageCode
   stageBusinessTime: string
+  gestationalAgeWeeks: number
+  gestationalAgeDays: number
+  gestationalAgeDisplay: string
+  daysUntilEstimatedDueDate: number
   contents: HomePublishedContent[]
   latestWeight: WeightRecord | null
   trend: WeightRecord[]

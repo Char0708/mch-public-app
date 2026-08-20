@@ -29,7 +29,7 @@
           <text class="identity-stage">孕中期</text>
         </view>
 
-        <view class="hero-card" aria-label="孕20周+3天，距离预产期137天">
+        <view class="hero-card" :aria-label="homeDating?.ariaLabel">
           <image
             class="hero-atmosphere"
             src="/static/mch-3d-v1/home-hero-uterus-bg-v1.png"
@@ -44,8 +44,8 @@
             aria-label="孕20周胎儿卡通形态"
           />
           <view class="hero-copy">
-            <text class="hero-title">孕<text class="hero-week">20</text>周<text class="hero-day">+3</text>天</text>
-            <text class="hero-due">距离预产期 <text>137</text> 天</text>
+            <text class="hero-title">孕<text class="hero-week">{{ homeDating?.weeks }}</text>周<text class="hero-day">+{{ homeDating?.days }}</text>天</text>
+            <text class="hero-due">距离预产期 <text>{{ homeDating?.daysUntilEstimatedDueDate }}</text> 天</text>
             <button class="hero-action" type="button" @click="babyOpen = true">
               <text>查看宝宝3D形态</text>
               <wd-icon name="right" size="15px" />
@@ -298,7 +298,7 @@ import { computed, ref } from 'vue'
 import { currentPublicApi } from '../../api/current'
 import { ApiRequestError, safeErrorMessage } from '../../api/errors'
 import type { HomeView } from '../../api/types'
-import { contentForDailySection, isUserFacingContent, selectDailyChanges } from '../../domain/flow'
+import { contentForDailySection, isUserFacingContent, presentHomeDating, selectDailyChanges } from '../../domain/flow'
 import { ensurePublicIdentitySession } from '../../domain/identity'
 import { useSessionStore } from '../../stores/session'
 
@@ -327,6 +327,7 @@ const activeToolPage = ref(0)
 const visibleContents = computed(() => home.value?.contents.filter(isUserFacingContent) ?? [])
 const firstContent = computed(() => visibleContents.value[0] ?? null)
 const dailyChanges = computed(() => selectDailyChanges(home.value?.contents ?? []))
+const homeDating = computed(() => home.value ? presentHomeDating(home.value) : null)
 
 const toolPages: ToolItem[][] = [
   [

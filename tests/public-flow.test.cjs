@@ -12,6 +12,7 @@ const {
   destinationAfterIdentity,
   isUserFacingContent,
   presentHome,
+  presentHomeDating,
   selectDailyChanges,
 } = require(`${compiled}/domain/flow.js`)
 const { useSessionStore } = require(`${compiled}/stores/session.js`)
@@ -63,6 +64,7 @@ function failed(code, status = 400, unsafeMessage = 'SQL stack token') {
 
 const identityResult = {
   personId: 'person_synthetic',
+  userDisplayId: 'U000001',
   sessionToken: 'runtime_synthetic_token',
   principalType: 'NATURAL_PERSON',
   profileStatus: 'REQUIRED',
@@ -197,6 +199,7 @@ test('natural-person session is Pinia runtime memory only and rejects operator p
   assert.equal(session.hasSession, true)
   assert.equal(session.needsProfile, true)
   assert.equal(session.personId, 'person_synthetic')
+  assert.equal(session.userDisplayId, 'U000001')
   assert.equal(session.principalType, 'NATURAL_PERSON')
   assert.equal(session.displayName, '林女士')
   assert.equal(session.ageYears, 32)
@@ -205,6 +208,7 @@ test('natural-person session is Pinia runtime memory only and rejects operator p
   assert.equal(session.profileStatus, 'COMPLETE')
   session.expire()
   assert.equal(session.sessionToken, '')
+  assert.equal(session.userDisplayId, '')
   assert.equal(session.displayName, '')
   assert.equal(session.ageYears, null)
   assert.equal(session.consumeNotice(), '身份连接已失效，请重新进入。')
@@ -224,6 +228,12 @@ test('natural-person session is Pinia runtime memory only and rejects operator p
 
   assert.throws(
     () => session.acceptIdentitySession({ ...identityResult, displayName: undefined }),
+    /only|current|\u5f53前|\u4ec5/,
+  )
+  assert.equal(session.hasSession, false)
+
+  assert.throws(
+    () => session.acceptIdentitySession({ ...identityResult, userDisplayId: '00000000000000000000000000000001' }),
     /only|current|\u5f53前|\u4ec5/,
   )
   assert.equal(session.hasSession, false)
@@ -317,6 +327,48 @@ test('home daily changes bind each published type to its own content and preserv
   assert.equal(missingMother.baby.contentId, 'content_baby')
   assert.equal(missingMother.mother, null)
   assert.equal(contentForDailySection(missingMother, 'mother'), null)
+})
+
+test('home pregnancy dating presentation uses the API authoritative D6 values', () => {
+  const home = {
+    subjectId: 'subject_synthetic',
+    stageCode: 'PREGNANCY_SECOND_TRIMESTER',
+    stageBusinessTime: '2026-08-20T00:00:00Z',
+    gestationalAgeWeeks: 20,
+    gestationalAgeDays: 6,
+    gestationalAgeDisplay: '20周+6天',
+    daysUntilEstimatedDueDate: 134,
+    contents: [
+      {
+        contentId: 'content_baby_d6', versionId: 'version_baby_d6', versionNumber: 1,
+        title: '宝宝第7天变化', body: '宝宝第7天的当前内容。',
+        targetStageCode: 'PREGNANCY_SECOND_TRIMESTER', slotCode: 'P20D6_BABY_CHANGE',
+        contentTypeCode: 'BABY_CHANGE', syntheticDisplayLabel: '纯合成展示数据',
+        publishedAt: '2026-08-20T08:00:00Z',
+      },
+      {
+        contentId: 'content_mom_d6', versionId: 'version_mom_d6', versionNumber: 1,
+        title: '妈妈第7天变化', body: '妈妈第7天的当前内容。',
+        targetStageCode: 'PREGNANCY_SECOND_TRIMESTER', slotCode: 'P20D6_MOM_CHANGE',
+        contentTypeCode: 'MOM_CHANGE', syntheticDisplayLabel: '纯合成展示数据',
+        publishedAt: '2026-08-20T08:01:00Z',
+      },
+    ],
+    latestWeight: null,
+    trend: [],
+  }
+
+  assert.deepEqual(presentHomeDating(home), {
+    weeks: 20,
+    days: 6,
+    display: '20周+6天',
+    daysUntilEstimatedDueDate: 134,
+    ariaLabel: '孕20周+6天，距离预产期134天',
+  })
+  const changes = selectDailyChanges(home.contents)
+  assert.equal(changes.baby.slotCode, 'P20D6_BABY_CHANGE')
+  assert.equal(changes.mother.slotCode, 'P20D6_MOM_CHANGE')
+  assert.equal(home.contents.some((content) => content.slotCode.includes('P20D3_')), false)
 })
 
 test('content detail uses the protected published-content route with an encoded opaque id', async () => {
@@ -587,7 +639,6 @@ test('final user pages hide development attributes and preserve accepted page-re
   const homeSource = fs.readFileSync(path.resolve('src/pages/home/home.vue'), 'utf8')
   for (const admitted of [
     '孕中期',
-    '孕20周+3天',
     '距离预产期',
     '查看宝宝3D形态',
     '宝宝变化',
@@ -607,6 +658,11 @@ test('final user pages hide development attributes and preserve accepted page-re
     assert.equal(homeSource.includes(admitted), true, `home source is missing ${admitted}`)
   }
   assert.equal(homeSource.includes('session.displayName'), true)
+  assert.equal(homeSource.includes('presentHomeDating'), true)
+  assert.equal(homeSource.includes('homeDating?.weeks'), true)
+  assert.equal(homeSource.includes('homeDating?.daysUntilEstimatedDueDate'), true)
+  assert.equal(homeSource.includes('孕20周+3天'), false)
+  assert.equal(homeSource.includes('距离预产期137天'), false)
   assert.equal(homeSource.includes('孕20周3天'), false)
   assert.equal(homeSource.includes('@keyframes uterus-breathe'), true)
   assert.equal(homeSource.includes('@media (prefers-reduced-motion: reduce)'), true)
