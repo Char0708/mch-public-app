@@ -85,6 +85,14 @@ export interface PublishedContent {
   publishedAt: string
 }
 
+export type DailyChangeContentType = 'BABY_CHANGE' | 'MOM_CHANGE'
+export type DailyChangeSlotCode = `P20D${0 | 1 | 2 | 3 | 4 | 5 | 6}_${'BABY' | 'MOM'}_CHANGE`
+
+export interface HomePublishedContent extends PublishedContent {
+  slotCode: DailyChangeSlotCode
+  contentTypeCode: DailyChangeContentType
+}
+
 export interface WeightRecord {
   recordId: string
   subjectId: string
@@ -102,7 +110,7 @@ export interface HomeView {
   subjectId: string
   stageCode: StageCode
   stageBusinessTime: string
-  contents: PublishedContent[]
+  contents: HomePublishedContent[]
   latestWeight: WeightRecord | null
   trend: WeightRecord[]
 }

@@ -1,4 +1,4 @@
-import type { HomeView, IdentitySessionResult, PublishedContent } from '../api/types'
+import type { HomePublishedContent, HomeView, IdentitySessionResult, PublishedContent } from '../api/types'
 
 const DEVELOPMENT_ATTRIBUTE = /合成|演示|测试|非真实服务|测试数据/
 
@@ -24,4 +24,24 @@ export function presentHome(home: HomeView): HomePresentation {
 
 export function isUserFacingContent(content: Pick<PublishedContent, 'title' | 'body'>): boolean {
   return !DEVELOPMENT_ATTRIBUTE.test(content.title) && !DEVELOPMENT_ATTRIBUTE.test(content.body)
+}
+
+export interface DailyChanges {
+  baby: HomePublishedContent | null
+  mother: HomePublishedContent | null
+}
+
+export function selectDailyChanges(contents: HomePublishedContent[]): DailyChanges {
+  const visibleContents = contents.filter(isUserFacingContent)
+  return {
+    baby: visibleContents.find((content) => content.contentTypeCode === 'BABY_CHANGE') ?? null,
+    mother: visibleContents.find((content) => content.contentTypeCode === 'MOM_CHANGE') ?? null,
+  }
+}
+
+export function contentForDailySection(
+  changes: DailyChanges,
+  section: 'baby' | 'mother',
+): HomePublishedContent | null {
+  return section === 'baby' ? changes.baby : changes.mother
 }

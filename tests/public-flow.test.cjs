@@ -7,7 +7,13 @@ const { createPinia, setActivePinia } = require('pinia')
 const compiled = '../node_modules/.cache/public-001-tests/src'
 const { API_BASE, PublicApiClient } = require(`${compiled}/api/client.js`)
 const { ApiRequestError, NetworkRequestError, safeErrorMessage } = require(`${compiled}/api/errors.js`)
-const { destinationAfterIdentity, isUserFacingContent, presentHome } = require(`${compiled}/domain/flow.js`)
+const {
+  contentForDailySection,
+  destinationAfterIdentity,
+  isUserFacingContent,
+  presentHome,
+  selectDailyChanges,
+} = require(`${compiled}/domain/flow.js`)
 const { useSessionStore } = require(`${compiled}/stores/session.js`)
 const { IdempotentIntent, performIdempotent } = require(`${compiled}/utils/idempotency.js`)
 const { toOffsetRfc3339 } = require(`${compiled}/utils/time.js`)
@@ -277,6 +283,40 @@ test('home presentation distinguishes empty and latest-weight states without def
   assert.equal(latest.hasContents, true)
   assert.equal(latest.latestWeightText, '60.50 kg')
   assert.equal(latest.trendCount, 1)
+})
+
+test('home daily changes bind each published type to its own content and preserve a missing side', () => {
+  assert.equal(typeof selectDailyChanges, 'function')
+  const changes = selectDailyChanges([
+    {
+      contentId: 'content_mom', versionId: 'version_mom', versionNumber: 1,
+      title: '妈妈今天的变化', body: '身体正在适应新的阶段，留意日常感受。',
+      targetStageCode: 'PREGNANCY_SECOND_TRIMESTER', slotCode: 'P20D3_MOM_CHANGE',
+      contentTypeCode: 'MOM_CHANGE', syntheticDisplayLabel: '纯合成展示数据',
+      publishedAt: '2026-08-20T08:00:00Z',
+    },
+    {
+      contentId: 'content_baby', versionId: 'version_baby', versionNumber: 1,
+      title: '宝宝今天的变化', body: '宝宝的感官和动作正在继续发展。',
+      targetStageCode: 'PREGNANCY_SECOND_TRIMESTER', slotCode: 'P20D3_BABY_CHANGE',
+      contentTypeCode: 'BABY_CHANGE', syntheticDisplayLabel: '纯合成展示数据',
+      publishedAt: '2026-08-20T08:01:00Z',
+    },
+  ])
+
+  assert.equal(changes.baby.contentId, 'content_baby')
+  assert.equal(changes.baby.body, '宝宝的感官和动作正在继续发展。')
+  assert.equal(changes.mother.contentId, 'content_mom')
+  assert.equal(changes.mother.body, '身体正在适应新的阶段，留意日常感受。')
+
+  assert.equal(typeof contentForDailySection, 'function')
+  assert.equal(contentForDailySection(changes, 'baby').contentId, 'content_baby')
+  assert.equal(contentForDailySection(changes, 'mother').contentId, 'content_mom')
+
+  const missingMother = selectDailyChanges([changes.baby])
+  assert.equal(missingMother.baby.contentId, 'content_baby')
+  assert.equal(missingMother.mother, null)
+  assert.equal(contentForDailySection(missingMother, 'mother'), null)
 })
 
 test('content detail uses the protected published-content route with an encoded opaque id', async () => {

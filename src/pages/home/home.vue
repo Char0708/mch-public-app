@@ -57,7 +57,8 @@
           <view
             class="action-row change-row"
             role="button"
-            tabindex="0"
+            :tabindex="dailyChanges.baby ? 0 : -1"
+            :aria-disabled="!dailyChanges.baby"
             @click="openWeeklySection('baby')"
             @keyup.enter="openWeeklySection('baby')"
           >
@@ -70,7 +71,7 @@
             </view>
             <view class="row-copy">
               <text class="row-title">宝宝变化</text>
-              <text class="row-detail">宝宝的感官和动作正在继续发展。</text>
+              <text class="row-detail">{{ dailyChanges.baby?.body ?? '今日内容暂未发布' }}</text>
             </view>
             <wd-icon class="row-arrow" name="right" size="20px" />
           </view>
@@ -78,7 +79,8 @@
           <view
             class="action-row change-row"
             role="button"
-            tabindex="0"
+            :tabindex="dailyChanges.mother ? 0 : -1"
+            :aria-disabled="!dailyChanges.mother"
             @click="openWeeklySection('mother')"
             @keyup.enter="openWeeklySection('mother')"
           >
@@ -87,7 +89,7 @@
             </view>
             <view class="row-copy">
               <text class="row-title">妈妈变化</text>
-              <text class="row-detail">身体正在适应孕期变化，留意日常感受。</text>
+              <text class="row-detail">{{ dailyChanges.mother?.body ?? '今日内容暂未发布' }}</text>
             </view>
             <wd-icon class="row-arrow" name="right" size="20px" />
           </view>
@@ -296,7 +298,7 @@ import { computed, ref } from 'vue'
 import { currentPublicApi } from '../../api/current'
 import { ApiRequestError, safeErrorMessage } from '../../api/errors'
 import type { HomeView } from '../../api/types'
-import { isUserFacingContent } from '../../domain/flow'
+import { contentForDailySection, isUserFacingContent, selectDailyChanges } from '../../domain/flow'
 import { ensurePublicIdentitySession } from '../../domain/identity'
 import { useSessionStore } from '../../stores/session'
 
@@ -324,6 +326,7 @@ const babyOpen = ref(false)
 const activeToolPage = ref(0)
 const visibleContents = computed(() => home.value?.contents.filter(isUserFacingContent) ?? [])
 const firstContent = computed(() => visibleContents.value[0] ?? null)
+const dailyChanges = computed(() => selectDailyChanges(home.value?.contents ?? []))
 
 const toolPages: ToolItem[][] = [
   [
@@ -428,8 +431,9 @@ function openHealthContent() {
 }
 
 function openWeeklySection(section: 'baby' | 'mother') {
-  if (firstContent.value) {
-    openContent(firstContent.value.contentId, section)
+  const content = contentForDailySection(dailyChanges.value, section)
+  if (content) {
+    openContent(content.contentId, section)
     return
   }
   showUnavailable(section === 'baby' ? '宝宝变化' : '妈妈变化')
