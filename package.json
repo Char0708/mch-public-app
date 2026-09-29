@@ -27,7 +27,7 @@
     "@vue/runtime-core": "3.4.21",
     "@vue/tsconfig": "^0.5.1",
     "sass": "1.102.0",
-    "typescript": "~5.5.4",
+    "typescript": "~7.0.2",
     "vite": "5.4.21",
     "vue-tsc": "^2.0.29"
   }
